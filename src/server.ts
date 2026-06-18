@@ -3,6 +3,12 @@ import { env } from './env';
 import { prisma } from './prisma';
 
 async function main() {
+  // startup diagnostic — masks password, reveals hidden whitespace via JSON
+  const rawDb = process.env.DATABASE_URL || '';
+  const masked = rawDb.replace(/:\/\/([^:]+):([^@]+)@/, '://$1:***@');
+  console.log('[startup] DATABASE_URL set:', rawDb.length > 0, '| length:', rawDb.length);
+  console.log('[startup] DATABASE_URL (masked):', JSON.stringify(masked));
+
   // fail fast if the DB is unreachable
   await prisma.$connect();
   const app = createApp();
